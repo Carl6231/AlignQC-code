@@ -1,0 +1,15 @@
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.3
+anndata==0.10.9
+scanpy==1.10.4
+h5py==3.12.1
+scikit-learn==1.5.2
+pot==0.9.4
+paste-bio==1.4.0
+paste2==1.0.1
+pyreadr==0.5.2
+matplotlib==3.9.2
+seaborn==0.13.2
+requests==2.32.3
+openpyxl==3.1.5

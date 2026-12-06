@@ -1,0 +1,20 @@
+{
+  "title": "AlignQC v0.6.0",
+  "description": "AlignQC audits and conditionally corrects global poses in multi-section spatial transcriptomics alignments using expression and coordinates. This archive contains the Python package, tests, a synthetic example and analysis scripts.",
+  "upload_type": "software",
+  "license": "MIT",
+  "version": "0.6.0",
+  "creators": [
+    {"name": "Li, Zhenhan"},
+    {"name": "Zeng, Zhi"},
+    {"name": "Tang, Cheng"},
+    {"name": "Chen, Jinyu"},
+    {"name": "Ma, Boyuan"},
+    {"name": "Ruan, Wentao"},
+    {"name": "Chen, Liangcheng"},
+    {"name": "Chen, Yuxiang"},
+    {"name": "Jian, Hao"},
+    {"name": "Zhou, Xianhu"}
+  ],
+  "keywords": ["spatial transcriptomics", "spatial alignment", "quality control"]
+}
