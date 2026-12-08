@@ -26,8 +26,8 @@ from sklearn.cluster import KMeans
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.argv = [sys.argv[0], "AllenMERFISH"]
 import common3d as c3  # noqa: E402
-from alignqc import __version__ as VERSION, place_pose, pose_audit, shared_embedding, spot_confidence  # noqa: E402
-from alignqc.core import _pose_scorer  # noqa: E402
+from poisest import __version__ as VERSION, place_pose, pose_audit, shared_embedding, spot_confidence  # noqa: E402
+from poisest.core import _pose_scorer  # noqa: E402
 
 g16 = importlib.import_module("16_pose_graph")
 ROOT = c3.ROOT

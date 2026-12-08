@@ -144,7 +144,7 @@ def main_fairness():
     f=read("results/37_reviewer_comparisons/held_collection.csv")
     fig,ax=grid(2,2,"Intervention-count and threshold controls address the simple-baseline comparison")
     names=["AlignQC combined","Cosine top 207","Cosine top 207 gross","Cosine in-sample upper bound"]
-    labels=["AlignQC: 207 moves","Cosine: 207 moves","Cosine gross: 207","Cosine oracle threshold"]
+    labels=["PoiseST: 207 moves","Cosine: 207 moves","Cosine gross: 207","Cosine oracle threshold"]
     for j,(col,c) in enumerate([("improved",GREEN),("worsened",RED)]):
         vals=d.loc[names,col];ax[0].barh(np.arange(4)+(j-.5)*.3,vals,.28,color=c,label=col)
         for i,v in enumerate(vals):ax[0].text(v+2,i+(j-.5)*.3,str(v),va="center",fontsize=7)
@@ -153,16 +153,16 @@ def main_fairness():
     for i,name in enumerate(names2):
         for j,(col,c) in enumerate([("improved",GREEN),("worsened",RED)]):
             v=d.loc[name,col];ax[1].barh(i+(j-.5)*.3,v,.28,color=c);ax[1].text(v+1,i+(j-.5)*.3,str(int(v)),va="center",fontsize=7)
-    ax[1].set(yticks=[0,1],yticklabels=["Expression-triggered\nAlignQC subset","Cosine top 102"],xlim=(0,115),xlabel="Outputs");ax[1].invert_yaxis();title(ax[1],"b","Removing prior-triggered acceptances")
+    ax[1].set(yticks=[0,1],yticklabels=["Expression-triggered\nPoiseST subset","Cosine top 102"],xlim=(0,115),xlabel="Outputs");ax[1].invert_yaxis();title(ax[1],"b","Removing prior-triggered acceptances")
     g=f[~f.gross_only].pivot(index="collection",columns="policy",values="worsened")
     x=np.arange(len(g))
     for j,(col,c) in enumerate([("AlignQC archived combined",BLUE),("Cosine held-collection threshold",GOLD)]):
-        ax[2].bar(x+(j-.5)*.32,g[col],.30,color=c,label="AlignQC" if j==0 else "Cosine threshold")
+        ax[2].bar(x+(j-.5)*.32,g[col],.30,color=c,label="PoiseST" if j==0 else "Cosine threshold")
     ax[2].set(xticks=x,xticklabels=[s.replace('Zhuang-','') for s in g.index],ylabel="Worsened outputs");ax[2].legend(frameon=False,fontsize=6);title(ax[2],"c","Threshold trained on other collections")
     vals=[100,int(f[(~f.gross_only)&f.policy.eq("Cosine held-collection threshold")].failures_after.sum()),int(f[f.gross_only&f.policy.eq("Cosine held-collection threshold")].failures_after.sum())]
     ax[3].bar(range(3),vals,color=[BLUE,GOLD,GRAY]);ax[3].axhline(295,color=RED,ls="--",lw=.7)
     for i,v in enumerate(vals):ax[3].text(i,v+5,str(v),ha="center",fontsize=8)
-    ax[3].set(xticks=range(3),xticklabels=["AlignQC","Cosine\nheld collection","Cosine gross\nheld collection"],ylabel="Failures remaining",ylim=(0,335));title(ax[3],"d","Common reference endpoint; 295 before")
+    ax[3].set(xticks=range(3),xticklabels=["PoiseST","Cosine\nheld collection","Cosine gross\nheld collection"],ylabel="Failures remaining",ylim=(0,335));title(ax[3],"d","Common reference endpoint; 295 before")
     save(fig,"Figure_4_fair_baselines")
 
 
@@ -249,7 +249,7 @@ def dataset_detection():
     methods=["alignqc","expr_sim","gene_corr","overlap","outline","consensus"]
     mat=d.pivot(index="dataset",columns="score",values="auroc").reindex(DATASETS)[methods]
     fig,ax=grid(1,2,"Detection depends on dataset and the reference endpoint",(9,4.3))
-    im=heat(ax[0],mat,DLABEL,["AlignQC","Cosine","Gene r","Overlap","Outline","Consensus"],vmin=.4,vmax=1,fmt=".2f");title(ax[0],"a","Within-dataset AUROC, raw endpoint")
+    im=heat(ax[0],mat,DLABEL,["PoiseST","Cosine","Gene r","Overlap","Outline","Consensus"],vmin=.4,vmax=1,fmt=".2f");title(ax[0],"a","Within-dataset AUROC, raw endpoint")
     n=read("results/34_baselines/naive/naive.csv");n=n[n.dataset.ne("mHypothalamus")]
     s=read("results/34_baselines/scores.csv");s=s[s.dataset.ne("mHypothalamus")]
     # Match by full identities, preserving graph and benchmark endpoint conventions.
@@ -257,7 +257,7 @@ def dataset_detection():
         for col in ("A","B"):t[col]=t[col].astype(str)
     m=s.merge(n[["dataset","aligner","A","B","failed_before"]],on=["dataset","aligner","A","B"],validate="one_to_one")
     for method,c in [("alignqc",BLUE),("expr_sim",GRAY),("consensus",GOLD)]:
-        x,y,_=roc_curve(m.failed_before,-m[method]);ax[1].plot(x,y,label={'alignqc':'AlignQC','expr_sim':'Cosine','consensus':'Consensus'}[method],color=c)
+        x,y,_=roc_curve(m.failed_before,-m[method]);ax[1].plot(x,y,label={'alignqc':'PoiseST','expr_sim':'Cosine','consensus':'Consensus'}[method],color=c)
     ax[1].plot([0,1],[0,1],ls="--",color=GRAY,lw=.6);ax[1].set(xlabel="False-positive rate",ylabel="True-positive rate");ax[1].legend(frameon=False);title(ax[1],"b","Matched pooled outputs (descriptive)")
     save(fig,"Figure_S7_detection_by_dataset")
 

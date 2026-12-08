@@ -3,9 +3,9 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "alignqc"
-version = "0.6.0"
-description = "Label-free, aligner-agnostic confidence assessment and correction of multi-slice spatial transcriptomics alignments"
+name = "poisest"
+version = "0.6.1"
+description = "PoiseST (Pose Inspection and Selective Editing for Spatial Transcriptomics): label-free, aligner-agnostic pose auditing and conditional correction of multi-slice spatial transcriptomics alignments"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}

@@ -19,7 +19,7 @@ import requests
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import __version__ as VERSION, pose_audit, shared_embedding, spot_confidence  # noqa: E402
+from poisest import __version__ as VERSION, pose_audit, shared_embedding, spot_confidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "Flysta3D" / "raw"

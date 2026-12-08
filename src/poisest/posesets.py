@@ -40,7 +40,7 @@ def pose_candidates(za, zb, xa, xb, scorer="reference", angles=tuple(range(0, 36
                     deg_tol=15.0, shift_tol=300.0):
     """Distinct local optima of the pose score over rotation, translation and handedness.
 
-    scorer: 'reference' (AlignQC: percentile against random placements) or 'raw' (plain similarity).
+    scorer: 'reference' (PoiseST: percentile against random placements) or 'raw' (plain similarity).
     Returns a list of dicts {pose, score, is_current}, best first. pose = (mirror, deg, dx, dy) as in place_pose.
     A near-identity representative counts as current (same handedness, <15 degrees, <300 units by default).
     The exact identity pose is inserted only if no such current-pose cluster was found."""

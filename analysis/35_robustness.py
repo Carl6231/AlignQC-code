@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common3d as c3  # noqa: E402
-from alignqc import audit, shared_embedding, spot_confidence  # noqa: E402
+from poisest import audit, shared_embedding, spot_confidence  # noqa: E402
 
 ROOT = c3.ROOT
 OUT = ROOT / "results" / "35_robustness"

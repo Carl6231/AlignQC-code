@@ -21,9 +21,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import common3d as c3
-from alignqc import __version__, place_pose, shared_embedding
-from alignqc.core import _pose_scorer, _pose_search
-from alignqc.posesets import CALIBRATED_Q, CRC_MARGIN, conformal_threshold, pose_candidates, risk_controlled_margin
+from poisest import __version__, place_pose, shared_embedding
+from poisest.core import _pose_scorer, _pose_search
+from poisest.posesets import CALIBRATED_Q, CRC_MARGIN, conformal_threshold, pose_candidates, risk_controlled_margin
 from evaluation_io import write_csv
 
 DATASET = "Zhuang-ABCA-2"

@@ -42,7 +42,7 @@ def build():
     ax[0].tick_params(axis="x", labelrotation=45, labelsize=6.5)
     title(ax[0], "a", "All 72 outputs; red = missed label optimum")
 
-    for j, (scorer, color, label) in enumerate([("reference", BLUE, "AlignQC"), ("raw", GRAY, "Cosine")]):
+    for j, (scorer, color, label) in enumerate([("reference", BLUE, "PoiseST"), ("raw", GRAY, "Cosine")]):
         g = S[S.scorer.eq(scorer)&S.policy.eq(POLICIES[0])&S.scope.eq("pair_type")].set_index("group").loc[TYPES]
         x = np.arange(3)+(j-.5)*.28
         ax[1].bar(x, 100*g.coverage, width=.26, color=color, label=label)
@@ -106,7 +106,7 @@ def build():
     for scorer, color, marker, offset in [("reference", BLUE, "o", -.12), ("raw", GRAY, "s", .12)]:
         g = all_rows[all_rows.scorer.eq(scorer)].set_index("policy").loc[POLICIES]
         ax[0].scatter(g.coverage*100, np.arange(4)+offset, color=color, marker=marker, s=25,
-                      label="AlignQC" if scorer == "reference" else "Cosine")
+                      label="PoiseST" if scorer == "reference" else "Cosine")
         ax[1].scatter(g.mean_size, np.arange(4)+offset, color=color, marker=marker, s=25)
         if scorer == "reference":
             for i, r in enumerate(g.itertuples()):
@@ -132,7 +132,7 @@ def build():
         ax[3].scatter(values, np.arange(3)+(i-1.5)*.15, s=22, color=color)
     for a in ax[2:4]:
         a.axvline(90, color=RED, ls="--", lw=.7)
-        a.set(xlim=(-4, 106), ylim=(2.6, -.6), xlabel="AlignQC candidate coverage (%)")
+        a.set(xlim=(-4, 106), ylim=(2.6, -.6), xlabel="PoiseST candidate coverage (%)")
     ax[2].set(yticks=range(3), yticklabels=["Br5292 (18)", "Br5595 (18)", "Br8100 (18)"])
     ax[3].set(yticks=range(3), yticklabels=[f"{a} → {b}" for a, b in cross_pairs])
     ax[3].tick_params(axis="y", labelsize=6.5)

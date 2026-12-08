@@ -23,7 +23,7 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "analysis")]
 import common3d as c3
-from alignqc import __version__, audit, shared_embedding
+from poisest import __version__, audit, shared_embedding
 
 METHODS = {"cast": "CAST", "staligner": "STAligner", "spateo": "Spateo"}
 KEEP = ("current_score", "chirality_gap", "self_symmetry", "verdict", "change", "chirality", "reflected_input",

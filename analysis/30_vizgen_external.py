@@ -20,7 +20,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import common3d as c3
-from alignqc import __version__, audit, place_pose, shared_embedding, spot_confidence
+from poisest import __version__, audit, place_pose, shared_embedding, spot_confidence
 
 ROOT = Path(__file__).resolve().parents[1]
 PERTURBATIONS = {

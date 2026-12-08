@@ -34,7 +34,7 @@ def build():
         qc = t[t.policy.str.startswith("AlignQC v0.6") & t.moved.eq(n)].iloc[0]
         cs = policy_row(t, f"Cosine top {n}")
         assert qc.moved == cs.moved == n
-        rows += [(f"AlignQC\n{n} moves", qc), (f"Cosine\n{n} moves", cs)]
+        rows += [(f"PoiseST\n{n} moves", qc), (f"Cosine\n{n} moves", cs)]
     x = np.arange(len(rows))
     a.bar(x - .2, [r.improved for _, r in rows], .4, color=BLUE, label="Improved")
     a.bar(x + .2, [r.worsened for _, r in rows], .4, color=RED, label="Worsened")
@@ -54,7 +54,7 @@ def build():
     for key, label, n in BRANCHES:
         t = tables[key]
         qc = t[t.policy.str.startswith("AlignQC v0.6") & t.moved.eq(n)].iloc[0]
-        vals += [(f"AlignQC\n{n}", int(qc.failures_after), BLUE), (f"Cosine\n{n}", int(policy_row(t, f"Cosine top {n}").failures_after), GOLD)]
+        vals += [(f"PoiseST\n{n}", int(qc.failures_after), BLUE), (f"Cosine\n{n}", int(policy_row(t, f"Cosine top {n}").failures_after), GOLD)]
     b.bar(range(len(vals)), [v for _, v, _ in vals], .6, color=[c_ for _, _, c_ in vals])
     for i, (_, v, _) in enumerate(vals):
         b.text(i, v + 5, v, ha="center", fontsize=7)
@@ -93,7 +93,7 @@ def build():
             ticks.append(y - 1.5); labels.append(f"{mlabel}\n{label.lower()}")
             y += .6
     d.axvline(0, color="#555555", lw=.6, ls="--")
-    d.set(yticks=ticks, yticklabels=labels, ylim=(y - .2, -.8), xlabel="Difference favouring AlignQC (percentage points)")
+    d.set(yticks=ticks, yticklabels=labels, ylim=(y - .2, -.8), xlabel="Difference favouring PoiseST (percentage points)")
     d.tick_params(axis="y", labelsize=6.5)
     d.legend(frameon=False, loc="lower right", fontsize=6.5)
     title(d, "d", "Subject-level bootstrap intervals include zero")

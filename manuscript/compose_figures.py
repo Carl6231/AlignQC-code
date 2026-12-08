@@ -21,7 +21,7 @@ import matplotlib.ticker
 import numpy as np
 import pandas as pd
 from matplotlib.gridspec import GridSpec
-from matplotlib.transforms import Bbox
+from matplotlib.transforms import Bbox, ScaledTranslation
 
 import build_figures as bf
 import build_extended_figures as be
@@ -264,7 +264,7 @@ def draw_problem(axes):
     ax = axes[2]
     brain = Brain()
     a, b = 29, 30
-    for k, (variant, label, colour) in enumerate([("before", "as aligned", bf.RED), ("after", "after AlignQC", bf.GREEN)]):
+    for k, (variant, label, colour) in enumerate([("before", "as aligned", bf.RED), ("after", "after PoiseST", bf.GREEN)]):
         shift = brain.xy[variant][a].mean(0)
         flat_section(ax, brain.xy[variant][a] - shift, brain.colour[a], (k * 14.5, 0), 1.0, s=1.5)
         flat_section(ax, brain.xy[variant][b] - shift, brain.colour[b], (k * 14.5, 0), 1.0, s=1.5, alpha=.55, zorder=3.2, halo=False)
@@ -324,7 +324,7 @@ def draw_budget(axes):
     b = pd.read_csv(ROOT / "results/37_reviewer_comparisons/budgets.csv")
     b = b[~b.gross_only].sort_values("budget")
     points = []
-    for branch, label, marker in (("expression", "AlignQC, expression only", "o"), ("mounting_prior", "AlignQC, with mounting assumption", "D")):
+    for branch, label, marker in (("expression", "PoiseST, expression only", "o"), ("mounting_prior", "PoiseST, with mounting assumption", "D")):
         t = pd.read_csv(ROOT / f"results/47_v06_development_comparison/{branch}/policies.csv").iloc[0]
         points.append((int(t.moved), int(t.worsened), int(t.failures_after), label, marker))
     assert [p[:3] for p in points] == [(108, 4, 202), (207, 2, 100)]
@@ -386,18 +386,35 @@ def draw_deletion(axes):
     title(ax, "a", "Without Allen, both v0.6 branches give the same small gain")
 
 
+def placement_count_band(ax, counts_by_placement, *, markerscale=None):
+    """Place counts and policy keys above the plotted observations."""
+    for x, counts in enumerate(counts_by_placement):
+        ax.annotate("→".join(map(str, counts)), (x, 1), xycoords=ax.get_xaxis_transform(),
+                    xytext=(0, 3), textcoords="offset points", ha="center", va="bottom",
+                    fontsize=5.8, annotation_clip=False)
+    ax.annotate("Pairs above 500 µm", (1, 1), xycoords=ax.transAxes, xytext=(0, 13),
+                textcoords="offset points", ha="right", va="bottom", fontsize=5.6,
+                color="#555", annotation_clip=False)
+    if markerscale is not None:
+        anchor = ax.transAxes + ScaledTranslation(0, 13 / 72, ax.figure.dpi_scale_trans)
+        ax.legend(fontsize=6.2, loc="lower left", bbox_to_anchor=(0, 1), bbox_transform=anchor,
+                  ncol=3, columnspacing=.7, handletextpad=.2, markerscale=markerscale, borderaxespad=0)
+
+
 def draw_more_landmarks(axes):
-    """Fig. 3: the fixed rules on every section pair of two further landmark collections (step 50)."""
+    """Fig. 4g,h: the fixed rules on every section pair of two landmark collections (step 50)."""
     t = pd.read_csv(ROOT / "results/50_external_landmarks_all_pairs_v0.6/summary.csv")
     order = ["fgw_so2", "fgw_o2", "landmark_rigid_identity", "landmark_rigid_rotation180", "landmark_rigid_mirror", "landmark_rigid_translation800"]
     names = ["FGW\nproper", "FGW\nreflected", "Landmark\nfit", "Fit\n+180°", "Fit\nmirrored", "Fit\n+800 µm"]
     heads = {"mob_st1k": "Mouse olfactory bulb (ST1K): all 66 section pairs", "heart_visium": "Human developing heart (Visium): all 6 section pairs"}
     columns = (("median_tre_before_um", bf.GRAY, "Input"), ("median_tre_expression_um", bf.BLUE, "Expression"),
                ("median_tre_conditional_prior_um", bf.GOLD, "Conditional prior"))
+    upper_error = float(t[[column for column, _, _ in columns]].max().max()) * 1.25
     rng = np.random.default_rng(0)
     for ax, (dataset, head), letter in zip(axes, heads.items(), "ab"):
         d = t[t.dataset.eq(dataset)]
         assert len(d) == 6 * d.pair.nunique()
+        counts_by_placement = []
         for x, case in enumerate(order):
             g = d[d.case.eq(case)]
             counts = []
@@ -407,14 +424,13 @@ def draw_more_landmarks(axes):
                            linewidths=0, label=label if x == 0 else None, zorder=2)
                 ax.plot([x + (k - 1) * .27 - .11, x + (k - 1) * .27 + .11], [np.median(v)] * 2, color="#222", lw=1.1, zorder=3)
                 counts.append(int((v > 500).sum()))
-            ax.text(x, 8500, "→".join(map(str, counts)), ha="center", va="center", fontsize=5.6)
+            counts_by_placement.append(counts)
         ax.axhline(500, color=bf.RED, lw=.7, ls=":", zorder=1)
-        ax.text(5.48, 14500, "pairs above 500 µm", ha="right", va="bottom", fontsize=5.4, color="#555")
-        ax.set(xticks=range(6), xticklabels=names, yscale="log", ylabel="Median landmark error (µm)", ylim=(45, 75000), xlim=(-.55, 5.55))
+        ax.set(xticks=range(6), xticklabels=names, yscale="log", ylabel="Median landmark error (µm)",
+               ylim=(45, upper_error), xlim=(-.55, 5.55))
         ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
         ax.tick_params(axis="x", labelsize=6)
-        if letter == "a":
-            ax.legend(fontsize=6, loc="upper left", ncol=3, columnspacing=.7, handletextpad=.1, markerscale=2.2, borderpad=.2)
+        placement_count_band(ax, counts_by_placement, markerscale=2.2 if letter == "a" else None)
         title(ax, letter, head)
 
 
@@ -536,7 +552,7 @@ def draw_slideseq(axes):
 
 DOWN = ROOT / "results/54_downstream_3d_v0.6"
 BRAINS = {"AllenMERFISH": "MERFISH brain", "Slideseq-Macosko": "Slide-seq brain"}
-STACK_STYLE = {"aligner": (bf.RED, "Aligner graph"), "corrected": (bf.GREEN, "After AlignQC"), "registered": (bf.GRAY, "Registered reference")}
+STACK_STYLE = {"aligner": (bf.RED, "Aligner graph"), "corrected": (bf.GREEN, "After PoiseST"), "registered": (bf.GRAY, "Registered reference")}
 
 
 def grouped_stacks(ax, column, scale=1., fmt="{:.0f}", ylabel=""):
@@ -598,7 +614,7 @@ def draw_downstream_detail(axes):
                error_kw=dict(lw=.8, capsize=2, ecolor="#333"))
         for x, v in enumerate(values):
             ax.text(x, high[x], f"{v:.3f}", ha="center", va="bottom", fontsize=6.2)
-        ax.set(xticks=range(4), xticklabels=["Within\nsections", "Aligner\ngraph", "After\nAlignQC", "Registered"], ylabel="Agreement of 3D domains\nwith atlas divisions (ARI)")
+        ax.set(xticks=range(4), xticklabels=["Within\nsections", "Aligner\ngraph", "After\nPoiseST", "Registered"], ylabel="Agreement of 3D domains\nwith atlas divisions (ARI)")
         ax.margins(y=.16)
         title(ax, next(letters), f"{name}: three-dimensional domains change little")
 
@@ -641,8 +657,8 @@ def draw_baseline_new(axes):
     t = t[t.collection.eq("all")].set_index("policy")
     order = ["AlignQC, expression only", "Similarity, same number of moves", "Similarity, development threshold", "Similarity, any gain",
              "AlignQC, mounting assumption"]
-    labels = ["AlignQC\nexpression only", "Similarity\nsame number of moves", "Similarity\nfrozen threshold", "Similarity\nany gain",
-              "AlignQC\nmounting assumption"]
+    labels = ["PoiseST\nexpression only", "Similarity\nsame number of moves", "Similarity\nfrozen threshold", "Similarity\nany gain",
+              "PoiseST\nmounting assumption"]
     ax = axes[0]
     for y, policy in enumerate(order):
         r, left = t.loc[policy], 0
@@ -676,7 +692,8 @@ def draw_tradeoff(axes):
             c = C[C.set.eq(name) & C.method.eq(method)]
             xs, ys = frontier(c, x)
             keep = xs <= xmax
-            ax.step(np.r_[xs[keep], xmax], np.r_[ys[keep], ys[keep][-1]], where="post", color=col, lw=1.6, label=method)
+            ax.step(np.r_[xs[keep], xmax], np.r_[ys[keep], ys[keep][-1]], where="post", color=col, lw=1.6,
+                    label="PoiseST candidates" if method == "AlignQC candidates" else method)
         for rule, col, marker in (("AlignQC frozen rule", bf.BLUE, "o"), ("Similarity, frozen", bf.GOLD, "s")):
             p = P[P.set.eq(name) & P.rule.str.startswith(rule)].iloc[0]
             if p[x] <= xmax:
@@ -692,7 +709,7 @@ def draw_tradeoff(axes):
     curve(axes[2], "later", "worsened", 60, "c", "Placements worsened", "repairs against any worsening")
 
     ax = axes[3]
-    T = T.assign(label=T.method.map({"AlignQC candidates": "AlignQC", "Similarity-driven": "Similarity"}) + "\n" +
+    T = T.assign(label=T.method.map({"AlignQC candidates": "PoiseST", "Similarity-driven": "Similarity"}) + "\n" +
                  T.development_harm_budget.map({0: "none harmed", 1: "one harmed"}))
     xs = np.arange(len(T))
     ax.bar(xs - .2, T.later_repaired, .4, color=bf.GREEN, label="Repaired")
@@ -740,7 +757,7 @@ def draw_tradeoff(axes):
 
     base = ROOT / "results/58_later_data_robustness_v0.6"
     S, B = pd.read_csv(base / "threshold_sensitivity.csv"), pd.read_csv(base / "section_bootstrap.csv")
-    style = {"AlignQC, expression only": (bf.BLUE, "o", "AlignQC, expression only"), "Similarity, same number of moves": (bf.GOLD, "s", "Similarity, same number of moves"),
+    style = {"AlignQC, expression only": (bf.BLUE, "o", "PoiseST, expression only"), "Similarity, same number of moves": (bf.GOLD, "s", "Similarity, same number of moves"),
              "Similarity, development threshold": (bf.RED, "^", "Similarity, frozen threshold")}
     for ax, column, letter, label, text in ((axes[6], "gross_after", "g", "Gross errors left", "Errors left, by definition of a gross error"),
                                             (axes[7], "harmed", "h", "Acceptable placements made\ngrossly wrong", "Harm, by definition of a gross error")):
@@ -759,7 +776,7 @@ def draw_tradeoff(axes):
         ys = np.arange(len(measures)) + (k - .5) * .3
         ax.errorbar(r.observed, ys, xerr=[r.observed - r.lo, r.hi - r.observed], fmt=marker, color=col, ms=4, lw=1.2, capsize=2, label=name)
     ax.axvline(0, color="black", lw=.6, ls="--")
-    ax.set(yticks=range(len(measures)), xlabel="AlignQC minus similarity (placements)")
+    ax.set(yticks=range(len(measures)), xlabel="PoiseST minus similarity (placements)")
     ax.set_yticklabels(names, fontsize=5.8)
     ax.set_ylim(len(measures) - .5, -1.6)
     ax.legend(fontsize=5.6, loc="upper right", handlelength=1.2)
@@ -785,7 +802,7 @@ def draw_barseq(axes):
     ax.legend(fontsize=5.6, loc="lower right", handlelength=1)
     title(ax, "a", "916 placements in eight animals")
     order = ["AlignQC, expression only", "v0.7-fine (candidate)", "Similarity, same number of moves", "Similarity, development threshold"]
-    labels = ["AlignQC\nexpression only", "AlignQC with fine\nchanges (candidate)", "Similarity\nsame number of moves", "Similarity\nfrozen threshold"]
+    labels = ["PoiseST\nexpression only", "PoiseST with fine\nchanges (candidate)", "Similarity\nsame number of moves", "Similarity\nfrozen threshold"]
     for ax, name, letter, text in ((axes[1], "primary: consecutive sections", "b", "Consecutive sections"), (axes[2], "secondary: two sections apart", "c", "Sections two apart")):
         c = C[C.pair_set.eq(name) & C.gross_threshold_um.eq(500) & C.brain.isna()].set_index("policy")
         for y, policy in enumerate(order):
@@ -804,9 +821,9 @@ def draw_barseq(axes):
     measures = ["improved", "repaired", "worsened", "harmed"]
     names = ["Improved", "Repaired", "Worsened", "Made grossly\nwrong"]
     b = B[B.bootstrap.eq("animals") & B.pair_set.eq("primary: consecutive sections")]
-    for k, (contrast, col, marker, name) in enumerate((("AlignQC, expression only minus Similarity, development threshold", bf.RED, "^", "AlignQC minus similarity threshold"),
-                                                      ("AlignQC, expression only minus Similarity, same number of moves", bf.GOLD, "s", "AlignQC minus similarity, same moves"),
-                                                      ("v0.7-fine (candidate) minus AlignQC, expression only", bf.GREEN, "o", "Fine-change candidate minus AlignQC"))):
+    for k, (contrast, col, marker, name) in enumerate((("AlignQC, expression only minus Similarity, development threshold", bf.RED, "^", "PoiseST minus similarity threshold"),
+                                                      ("AlignQC, expression only minus Similarity, same number of moves", bf.GOLD, "s", "PoiseST minus similarity, same moves"),
+                                                      ("v0.7-fine (candidate) minus AlignQC, expression only", bf.GREEN, "o", "Fine-change candidate minus PoiseST"))):
         r = b[b.quantity.eq(contrast)].set_index("measure").loc[measures]
         ys = np.arange(len(measures)) + (k - 1) * .25
         ax.errorbar(r.observed_per_1000, ys, xerr=[r.observed_per_1000 - r.lo, r.hi - r.observed_per_1000], fmt=marker, color=col, ms=4, lw=1.2, capsize=2, label=name)
@@ -829,7 +846,9 @@ def draw_spinal_cord(axes):
     order = ["fgw_so2", "fgw_o2", "landmark_rigid_identity", "landmark_rigid_rotation180", "landmark_rigid_mirror", "landmark_rigid_translation800"]
     names = ["FGW\nproper", "FGW\nreflected", "Reference\nfit", "Fit\n+180°", "Fit\nmirrored", "Fit\n+800 µm"]
     columns = (("before_as_given", bf.GRAY, "Input"), ("expression_as_given", bf.BLUE, "Expression"), ("prior_as_given", bf.GOLD, "Conditional prior"))
+    upper_error = float(P[[column for column, _, _ in columns]].max().max()) * 1.25
     rng = np.random.default_rng(0)
+    counts_by_placement = []
     for x, case in enumerate(order):
         g = P[P.case.eq(case)]
         assert len(g) == 130
@@ -840,13 +859,13 @@ def draw_spinal_cord(axes):
                        label=label if x == 0 else None, zorder=2)
             ax.plot([x + (k - 1) * .27 - .11, x + (k - 1) * .27 + .11], [np.median(v)] * 2, color="#222", lw=1.1, zorder=3)
             counts.append(int((v > 500).sum()))
-        ax.text(x, 2400, "→".join(map(str, counts)), ha="center", va="center", fontsize=5.2)
+        counts_by_placement.append(counts)
     ax.axhline(500, color=bf.RED, lw=.7, ls=":", zorder=1)
-    ax.text(5.48, 4200, "pairs above 500 µm", ha="right", va="bottom", fontsize=5.4, color="#555")
-    ax.set(xticks=range(6), xticklabels=names, yscale="log", ylabel="Median error against the registered reference (µm)", ylim=(15, 24000), xlim=(-.55, 5.55))
+    ax.set(xticks=range(6), xticklabels=names, yscale="log", ylabel="Median error against the registered reference (µm)",
+           ylim=(15, upper_error), xlim=(-.55, 5.55))
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.tick_params(axis="x", labelsize=6)
-    ax.legend(fontsize=6, loc="upper left", ncol=3, columnspacing=.7, handletextpad=.1, markerscale=2.6, borderpad=.2)
+    placement_count_band(ax, counts_by_placement, markerscale=2.6)
     title(ax, "a", "Mouse lumbar spinal cord (Visium): 130 section pairs of 12 mice")
 
     ax = axes[1]
@@ -910,7 +929,7 @@ def draw_spinal_cord(axes):
 
 
 def draw_origin(axes):
-    """Fig. S27: Figure 4 contrasts and Figure 5 readouts when the coordinate origin of every section is redrawn (step 67 and figure5_origin_sensitivity)."""
+    """Graph contrasts and biological readouts as section origins are redrawn (Fig. 5j,k and Fig. S25)."""
     G = pd.read_csv(ROOT / "results/67_origin_sensitivity_of_contrasts/draws.csv")
     rows = [("AllenMERFISH", "fgw_correct", "Allen MERFISH\nproper"), ("Zhuang-ABCA-2", "fgw_correct", "ABCA-2\nproper"), ("Zhuang-ABCA-2", "fgw_o2", "ABCA-2\nreflection permitted"),
             ("Slideseq-Macosko", "fgw_correct", "Slide-seq\nproper"), ("Slideseq-Macosko", "fgw_o2", "Slide-seq\nreflection permitted")]
@@ -927,9 +946,10 @@ def draw_origin(axes):
             ax.scatter(delta.loc[("legacy", -1)], y, s=34, marker="D", color=bf.BLUE, edgecolor="black", linewidth=.4, zorder=3, label="Original coordinates, v0.6 solver" if y == 0 else None)
             ax.scatter(delta.loc[("centred", -1)], y, s=30, marker="s", color=bf.GOLD, edgecolor="black", linewidth=.4, zorder=3, label="Centroid-centred solver" if y == 0 else None)
         ax.axvline(0, color="black", lw=.6, ls="--")
-        ax.set(yticks=range(len(rows)), xlabel=xlabel, ylim=(len(rows) - .5, -2.4))
+        ax.set(yticks=range(len(rows)), xlabel=xlabel, ylim=(len(rows) - .5, -.5))
         ax.set_yticklabels([r[2] for r in rows], fontsize=5.8)
-        ax.legend(fontsize=5.6, loc="upper left" if letter == "a" else "upper right", handlelength=1, ncol=1)
+        ax.legend(fontsize=6.2, loc="lower left", bbox_to_anchor=(0, 1.015),
+                  borderaxespad=0, handlelength=1.2, ncol=2, columnspacing=.9)
         title(ax, letter, text)
     F = pd.read_csv(ROOT / "results/figure5_origin_sensitivity/draws.csv")
     readouts = (("division_accuracy", 100, "CCF division agreement (%)", "c", "Division agreement"), ("structure_accuracy", 100, "CCF structure agreement (%)", "d", "Structure agreement"),
@@ -1247,10 +1267,6 @@ def tweak_every_pair(p):
     p.legend_fixed = True
 
 
-def fix_legend(p):
-    p.legend_fixed = True
-
-
 def tweak_handedness(p):
     for t in p.ax.texts:
         t.set_fontsize(6.2 if "→" in t.get_text() else 7)
@@ -1258,13 +1274,9 @@ def tweak_handedness(p):
 
 # adjustments to archive panels that a main figure shows narrower than they were drawn: (source, index) -> function
 TWEAKS = {("Figure_5_landmarks", 2): tweak_starts("STalign's own score tracks landmark error"),
-          ("Figure_5_landmarks", 3): tweak_starts("AlignQC percentile tracks it without the aligner"),
+          ("Figure_5_landmarks", 3): tweak_starts("PoiseST percentile tracks it without the aligner"),
           ("Figure_7_holdout_decisions", 1): tweak_every_pair,
           ("Figure_7_holdout_decisions", 3): tweak_handedness,
-          ("Draw_more_landmarks", 0): fix_legend,
-          ("Draw_spinal_cord", 0): fix_legend,
-          ("Draw_origin", 0): fix_legend,
-          ("Draw_origin", 1): fix_legend,
           ("Figure_S18_vizgen_spatial", 0): retitle("Vizgen pair as aligned by FGW: landmark error {:,} µm"),
           ("Figure_S18_vizgen_spatial", 1): retitle("After expression-based correction: landmark error {:,} µm"),
           ("Figure_S18_vizgen_spatial", 3): retitle("Reflected FGW placement: landmark error {:,} µm"),

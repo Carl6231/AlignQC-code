@@ -32,7 +32,7 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "analysis")]
 import common3d as c3
-from alignqc import __version__, audit, place_pose, shared_embedding, spot_confidence
+from poisest import __version__, audit, place_pose, shared_embedding, spot_confidence
 
 PAIRS = {"mob_st1k": ("Rep1_MOB", "Rep2_MOB", 200.0), "heart_visium": ("V10F24-105_A1", "V10F24-105_B1", 100.0)}
 PERTURBATIONS = {"identity": (False, 0., 0., 0.), "rotation180": (False, 180., 0., 0.), "mirror": (True, 0., 0., 0.),

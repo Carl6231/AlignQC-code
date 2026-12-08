@@ -71,7 +71,7 @@ def beads(root, section, genes):
 def one(root, n, n_genes, binned):
     import anndata as ad
     import common3d as c3
-    from alignqc import audit, place_pose, shared_embedding, spot_confidence
+    from poisest import audit, place_pose, shared_embedding, spot_confidence
     rng = np.random.default_rng([n, n_genes])
     panel = pd.read_csv(root / "results/15_Slideseq-Macosko/genes.csv").gene.astype(str).to_numpy()
     chosen = np.sort(rng.choice(panel, n_genes, replace=False)) if n_genes < len(panel) else panel

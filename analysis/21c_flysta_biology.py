@@ -29,8 +29,8 @@ from scipy import sparse
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import pose_audit, shared_embedding  # noqa: E402
-from alignqc.core import _pose_scorer  # noqa: E402
+from poisest import pose_audit, shared_embedding  # noqa: E402
+from poisest.core import _pose_scorer  # noqa: E402
 import common3d as c3  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

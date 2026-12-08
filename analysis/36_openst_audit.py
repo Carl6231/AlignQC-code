@@ -21,7 +21,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common3d as c3  # noqa: E402
-from alignqc import __version__ as VERSION, audit, place_pose, shared_embedding, spot_confidence  # noqa: E402
+from poisest import __version__ as VERSION, audit, place_pose, shared_embedding, spot_confidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 F = ROOT / "data" / "OpenST" / "lymph_node_3d.h5ad"

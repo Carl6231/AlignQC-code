@@ -28,8 +28,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common3d as c3  # noqa: E402
-from alignqc import __version__ as VERSION, audit, place_pose, shared_embedding, spot_confidence  # noqa: E402
-from alignqc.graph import angle, chain, rot, wrap, solve_graph, weight  # noqa: E402
+from poisest import __version__ as VERSION, audit, place_pose, shared_embedding, spot_confidence  # noqa: E402
+from poisest.graph import angle, chain, rot, wrap, solve_graph, weight  # noqa: E402
 
 DATASET = sys.argv[1] if len(sys.argv) > 1 else "AllenMERFISH"
 WORKERS = int(sys.argv[2]) if len(sys.argv) > 2 else 8

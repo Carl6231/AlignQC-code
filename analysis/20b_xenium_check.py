@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 from sklearn.cluster import KMeans
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import place_pose, pose_audit, shared_embedding  # noqa: E402
+from poisest import place_pose, pose_audit, shared_embedding  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "20_xenium"

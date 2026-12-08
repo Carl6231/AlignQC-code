@@ -165,7 +165,7 @@ def baselines():
     assert len(m)==len(s)==len(n)==1317
     graph=m.dataset.isin(["AllenMERFISH","Zhuang-ABCA-1","Zhuang-ABCA-3"])
     assert np.allclose(-m.loc[graph,"truth"],m.loc[graph,"truth_before"])
-    methods={"alignqc":"AlignQC", "expr_sim":"Expression cosine", "gene_corr":"Gene correlation",
+    methods={"alignqc":"PoiseST", "expr_sim":"Expression cosine", "gene_corr":"Gene correlation",
              "overlap":"Tissue overlap", "outline":"Outline fit", "consensus":"Aligner consensus"}
     aurocs={k:float(roc_auc_score(m.failed_before,-m[k])) for k in methods}
     fig=plt.figure(figsize=(7.1,4.5));gs=fig.add_gridspec(2,2,width_ratios=[1,1.1])
@@ -174,7 +174,7 @@ def baselines():
     for y,v in enumerate(aurocs.values()):ax.text(v+.01,y,f"{v:.3f}",va="center",fontsize=8)
     ax.set(yticks=ys,yticklabels=list(methods.values()),xlim=(0,1.02),xlabel="AUROC for raw-reference failure");ax.invert_yaxis()
     ax.axvline(.5,color="#777",lw=.6,ls="--");title(ax,"a","Detection: common endpoint")
-    policies=[("AlignQC",m.qc_after,m.change.eq("gross")),
+    policies=[("PoiseST",m.qc_after,m.change.eq("gross")),
               ("Raw cosine",m.naive_truth.where(m.gain>1e-9,m.truth_before),m.gain>1e-9)]
     stats=[];ax=fig.add_subplot(gs[0,1]);bx=fig.add_subplot(gs[1,1])
     for y,(label,after,moved) in enumerate(policies):
@@ -220,7 +220,7 @@ def landmarks():
     ax[0,1].set(yscale="log",xticks=[0,1],xticklabels=["FGW input","Expression correction"],ylabel="Individual landmark TRE (µm)")
     title(ax[0,1],"b","Proper-fit FGW: median 4,714 → 174 µm")
     for a,col,letter,lab in [(ax[1,0],"mean_native_matching_probability","c","Native STalign mean WM"),
-                            (ax[1,1],"current_score","d","AlignQC pose percentile")]:
+                            (ax[1,1],"current_score","d","PoiseST pose percentile")]:
         a.scatter(n[col],n.median_tre_before_um,color=BLUE,s=23)
         for r in n.itertuples():
             angle=r.case[-3:]
@@ -229,7 +229,7 @@ def landmarks():
         rho=spearmanr(n[col],-n.median_tre_before_um).statistic
         a.set(xlabel=lab,ylabel="Median landmark TRE (µm)",ylim=(0,4800))
         a.text(.97,.93,f"ρ with −TRE = {rho:.3f}",transform=a.transAxes,ha="right",fontsize=7)
-        title(a,letter,"STalign's own score tracks landmark error across eight starts" if col!="current_score" else "AlignQC percentile tracks it without access to the aligner")
+        title(a,letter,"STalign's own score tracks landmark error across eight starts" if col!="current_score" else "PoiseST percentile tracks it without access to the aligner")
     fig.suptitle("Frozen v0.6 validation   Raw-density STalign comparison",fontsize=10,y=.995)
     fig.subplots_adjust(left=.10,right=.97,top=.90,bottom=.10,wspace=.47,hspace=.65)
     save(fig,"Figure_5_landmarks")

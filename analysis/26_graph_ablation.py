@@ -15,8 +15,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import common3d as c3
-from alignqc import __version__, audit, place_pose, shared_embedding
-from alignqc.graph import chain, solve_graph, weight
+from poisest import __version__, audit, place_pose, shared_embedding
+from poisest.graph import chain, solve_graph, weight
 
 
 POLICIES = ("raw_uniform", "geometry_uniform", "mounting_uniform", "expression_uniform", "combined_uniform",

@@ -11,8 +11,8 @@ LABELS = ["Allen", "Br5292", "Br5595", "Br8100", "ABCA-1", "ABCA-3"]
 SCHEMES = [("full_connected_blocks", "4 blocks / 1,317 outputs", BLUE, "o"),
            ("within_subject_clusters", "6 subjects / 1,299 outputs", GREEN, "s")]
 SET_POLICIES = [("raw", "pooled", "Cosine pooled", GRAY, "s"),
-                ("reference", "pooled", "AlignQC pooled", BLUE, "o"),
-                ("reference", "symmetry bins", "AlignQC stratified", GREEN, "^")]
+                ("reference", "pooled", "PoiseST pooled", BLUE, "o"),
+                ("reference", "symmetry bins", "PoiseST stratified", GREEN, "^")]
 
 
 def panels(heading, size=(8.2, 8.1)):
@@ -71,7 +71,7 @@ def build():
                    ha="right", va="top", fontsize=7)
     ax[2].axvline(0, color=GRAY, ls=":", lw=.8)
     ax[2].set(yticks=[0, 1], yticklabels=["4 blocks", "6 subjects"], ylim=(1.65, -.6),
-              xlim=(-.025, .10), xlabel="AUROC difference: AlignQC − cosine")
+              xlim=(-.025, .10), xlabel="AUROC difference: PoiseST − cosine")
     title(ax[2], "c", "Detection advantage remains uncertain")
     values = deletion.net_benefit_gain_per_output*100
     ax[3].barh(range(6), values, color=[GOLD]+[BLUE]*5, height=.55)
@@ -84,7 +84,7 @@ def build():
     for scorer, color, marker, offset in [("reference", BLUE, "o", -.13), ("raw", GRAY, "s", .13)]:
         data = risk[risk.scorer.eq(scorer)].set_index("held_out").loc[SUBJECTS]
         ax[4].scatter(data.harm_rate*100, np.arange(6)+offset, color=color, marker=marker, s=23,
-                      label="AlignQC CRC" if scorer=="reference" else "Cosine CRC")
+                      label="PoiseST CRC" if scorer=="reference" else "Cosine CRC")
         if scorer=="reference":
             for y, row in enumerate(data.itertuples()):
                 ax[4].text(7.3, y, f"{row.worsened}/{row.n}", ha="right", va="center", fontsize=7)
@@ -121,7 +121,7 @@ def build():
             data = ci[ci.scheme.eq(scheme)].set_index("metric")
             for y, method in enumerate(["alignqc", "cosine"]):
                 interval(a, data.loc[f"{metric}_{method}"], y+(j-.5)*.25, color, marker, 100)
-        a.set(yticks=[0, 1], yticklabels=["AlignQC", "Cosine"], ylim=(1.5, -.5), xlim=limit, xlabel="Harmful moves (%)")
+        a.set(yticks=[0, 1], yticklabels=["PoiseST", "Cosine"], ylim=(1.5, -.5), xlim=limit, xlabel="Harmful moves (%)")
         title(a, letter, heading)
     grouped = groups[groups.scheme.eq("full_connected_blocks")].copy()
     for y, row in enumerate(grouped.itertuples()):
@@ -136,7 +136,7 @@ def build():
     title(ax[3], "d", "Within-block budgets: QC above, cosine below")
     for a, metric, scale, letter, label in [
             (ax[4], "net_benefit_gain_per_output", 100, "e", "Net benefit gain per output (pp)"),
-            (ax[5], "auroc_delta", 1, "f", "AUROC difference: AlignQC − cosine")]:
+            (ax[5], "auroc_delta", 1, "f", "AUROC difference: PoiseST − cosine")]:
         for scheme, caption, color, marker in SCHEMES:
             data = draws[draws.scheme.eq(scheme)].groupby(metric).probability.sum().sort_index()
             a.step(data.index.to_numpy()*scale, data.cumsum(), where="post", color=color, lw=1.3, label=caption)
@@ -149,7 +149,7 @@ def build():
     fig, ax = panels("Subject-disjoint calibration: thresholds, accepted harm and missing support", (8.2, 8.5))
     for scorer, color, marker, offset in [("reference", BLUE, "o", -.23), ("raw", GRAY, "s", .23)]:
         data = risk[risk.scorer.eq(scorer)].set_index("held_out").loc[SUBJECTS]
-        label = "AlignQC CRC" if scorer=="reference" else "Cosine CRC"
+        label = "PoiseST CRC" if scorer=="reference" else "Cosine CRC"
         ax[0].scatter(data.margin, np.arange(6)+offset, color=color, marker=marker, s=24, label=label)
         ax[1].scatter(data.harm_among_moves*100, np.arange(6)+offset, color=color, marker=marker, s=24)
         for y, row in enumerate(data.itertuples()):

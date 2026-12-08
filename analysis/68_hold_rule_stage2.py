@@ -173,7 +173,7 @@ def same_value(p, q):
 def decide(args, parser):
     import anndata as ad
     import common3d as c3
-    from alignqc import __version__, audit, shared_embedding
+    from poisest import __version__, audit, shared_embedding
 
     s49 = module("step49", "49_external_landmarks.py")
     prepared, out = args.prepared.resolve(), args.output.resolve()

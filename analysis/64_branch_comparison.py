@@ -1,7 +1,7 @@
 """Step 64: compare the parallel fix branches by the rules of docs/PLAN_branch_comparison.md.
 
 One process per configuration, with PYTHONPATH pointing at the `src` of the revision under test (this script never
-adds a source tree itself). Options are passed to `alignqc.check_pair` as a JSON object.
+adds a source tree itself). Options are passed to `poisest.check_pair` as a JSON object.
 
   dlpfc      rerun the 72 DLPFC development outputs (six aligners x 12 pairs; stored inputs outside the repository)
              and score layer agreement before and after the automatic move
@@ -58,7 +58,7 @@ def layer_agreement(xa, xb, ia, ib):
 
 def dlpfc(args):
     import anndata as ad
-    import alignqc
+    import poisest
     if args.output.exists():
         raise FileExistsError(args.output)
     opts = json.loads(args.options)
@@ -80,7 +80,7 @@ def dlpfc(args):
         if not np.isclose(before, r.truth_before, atol=1e-6):
             raise ValueError(f"{r.aligner} {r.A}->{r.B}: layer agreement {before} differs from the stored {r.truth_before}")
         then = perf_counter()
-        rep = alignqc.check_pair(A, B, xa, xb, native_a=na, native_b=nb, unit_spacing=100.0, mounting_prior=False, **opts)
+        rep = poisest.check_pair(A, B, xa, xb, native_a=na, native_b=nb, unit_spacing=100.0, mounting_prior=False, **opts)
         seconds = perf_counter() - then
         rows.append(dict(label=args.label, revision=args.revision, dataset="DLPFC", pair=f"{r.A}->{r.B}", case=r.aligner,
                          fail_thr=r.fail_thr, before=before, after=layer_agreement(xa, rep.corrected_xb, ia, ib),
@@ -89,13 +89,13 @@ def dlpfc(args):
         print(args.label, len(rows), "/", len(frame), r.aligner, r.A, r.B, rows[-1]["change"], flush=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(args.output, index=False)
-    print(args.label, args.revision, Path(alignqc.__file__).resolve(), args.output, flush=True)
+    print(args.label, args.revision, Path(poisest.__file__).resolve(), args.output, flush=True)
 
 
 def speed(args):
     import anndata as ad
-    import alignqc  # from PYTHONPATH; imported before the helpers below, which may add this checkout's src to sys.path
-    from alignqc import audit, place_pose, shared_embedding, spot_confidence
+    import poisest  # from PYTHONPATH; imported before the helpers below, which may add this checkout's src to sys.path
+    from poisest import audit, place_pose, shared_embedding, spot_confidence
     sys.path.append(str(ROOT / "analysis"))
     import common3d as c3
     spec = importlib.util.spec_from_file_location("step56", ROOT / "analysis" / "56_runtime_scaling.py")
@@ -122,7 +122,7 @@ def speed(args):
     p = audit(za, zb, na, xb, nb, native_a=na, **json.loads(args.audit_options))
     t3 = perf_counter()
     after = p["best_pose_xb"] if p["automatic_correction"] else xb
-    row = dict(label=args.label, revision=args.revision, package=str(Path(alignqc.__file__).resolve().parents[2].name), n_requested=n,
+    row = dict(label=args.label, revision=args.revision, package=str(Path(poisest.__file__).resolve().parents[2].name), n_requested=n,
                n_genes=n_genes, embedding_s=t1 - t0, confidence_s=t2 - t1, audit_s=t3 - t2, total_s=t3 - t0,
                peak_memory_gb=s56.peak_memory_gb(), verdict=p["verdict"], change=p["change"], chirality=p["chirality"],
                moved=bool(p["automatic_correction"]), selected_score=p["selected_score"],

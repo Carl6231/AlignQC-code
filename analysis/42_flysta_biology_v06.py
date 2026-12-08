@@ -19,8 +19,8 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import common3d as c3
-from alignqc import __version__, pose_audit, shared_embedding
-from alignqc.core import _pose_scorer
+from poisest import __version__, pose_audit, shared_embedding
+from poisest.core import _pose_scorer
 
 
 def correlation(x, y):

@@ -24,8 +24,8 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common3d as c3  # noqa: E402
-from alignqc import place_pose, shared_embedding  # noqa: E402
-from alignqc.core import _pose_search, _profiles, _sim, _unit  # noqa: E402
+from poisest import place_pose, shared_embedding  # noqa: E402
+from poisest.core import _pose_search, _profiles, _sim, _unit  # noqa: E402
 
 ROOT = c3.ROOT
 OUT = ROOT / "results" / "34_baselines" / "naive"

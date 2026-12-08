@@ -18,7 +18,7 @@ from scipy.stats import spearmanr
 
 stack = import_module("54_downstream_3d_analyses")
 biology = import_module("41_allen_biology_v06")
-from alignqc.graph import chain, solve_graph
+from poisest.graph import chain, solve_graph
 
 c3 = stack.s46.c3
 DATASETS = ("AllenMERFISH", "Slideseq-Macosko")

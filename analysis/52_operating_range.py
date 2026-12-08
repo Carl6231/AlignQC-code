@@ -46,7 +46,7 @@ from scipy import sparse
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "analysis")]
 import common3d as c3
-from alignqc import __version__, audit, place_pose, shared_embedding
+from poisest import __version__, audit, place_pose, shared_embedding
 
 spec = importlib.util.spec_from_file_location("step49", ROOT / "analysis/49_external_landmarks.py")
 s49 = importlib.util.module_from_spec(spec)

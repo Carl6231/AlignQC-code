@@ -15,7 +15,7 @@ from scipy import sparse
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from alignqc import __version__, audit, place_pose, shared_embedding
+from poisest import __version__, audit, place_pose, shared_embedding
 
 
 def main(argv=None):

@@ -24,7 +24,7 @@ from scipy.spatial import Delaunay, cKDTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "analysis")]
 import common3d as c3
-from alignqc.graph import chain, solve_graph
+from poisest.graph import chain, solve_graph
 
 CMAP = LinearSegmentedColormap.from_list("sections", ["#355c96", "#238fa7", "#5dc6ad", "#e6b45d"])
 POLICIES = {"raw_uniform": "Before QC · uniform graph", "expression_uniform": "After expression QC · uniform graph",

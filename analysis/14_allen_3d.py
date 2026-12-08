@@ -41,7 +41,7 @@ from paste2 import PASTE2, projection
 from scipy import sparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import __version__ as VERSION, audit, place_pose, shared_embedding, spot_confidence  # noqa: E402
+from poisest import __version__ as VERSION, audit, place_pose, shared_embedding, spot_confidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = sys.argv[1] if len(sys.argv) > 1 else "AllenMERFISH"

@@ -8,7 +8,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
-from alignqc import pose_audit
+from poisest import pose_audit
 
 spec = importlib.util.spec_from_file_location("conformal_holdout", ROOT / "analysis/40_conformal_holdout.py")
 holdout = importlib.util.module_from_spec(spec)

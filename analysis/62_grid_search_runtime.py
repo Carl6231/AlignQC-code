@@ -38,8 +38,8 @@ def step56():
 def one(root, n, n_genes, binned, grid):
     import anndata as ad
     import common3d as c3
-    import alignqc
-    from alignqc import audit, place_pose, shared_embedding, spot_confidence
+    import poisest
+    from poisest import audit, place_pose, shared_embedding, spot_confidence
     s56 = step56()
     rng = np.random.default_rng([n, n_genes])  # the subsample and gene subset of step 56
     panel = pd.read_csv(root / "results/15_Slideseq-Macosko/genes.csv").gene.astype(str).to_numpy()
@@ -68,7 +68,7 @@ def one(root, n, n_genes, binned, grid):
     t3 = time.perf_counter()
     after = p["best_pose_xb"] if p["automatic_correction"] else xb
     print(json.dumps(dict(resolution="100-um bins" if binned else "beads", n_requested=n, n_reference=int(len(na)), n_moving=int(len(nb)),
-                          n_genes=int(n_genes), grid_um=float(grid), version=alignqc.__version__, embedding_s=t1 - t0,
+                          n_genes=int(n_genes), grid_um=float(grid), version=poisest.__version__, embedding_s=t1 - t0,
                           confidence_s=t2 - t1, audit_s=t3 - t2, total_s=t3 - t0, peak_memory_gb=s56.peak_memory_gb(),
                           verdict=p["verdict"], change=p["change"], chirality=p["chirality"], moved=bool(p["automatic_correction"]),
                           current_score=p["current_score"], selected_score=p["selected_score"], self_symmetry=p["self_symmetry"],

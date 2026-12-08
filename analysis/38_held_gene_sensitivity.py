@@ -18,8 +18,8 @@ from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"src"))
-from alignqc import __version__, audit, place_pose, shared_embedding
-from alignqc.core import _pose_scorer, _profiles, _sim, _unit
+from poisest import __version__, audit, place_pose, shared_embedding
+from poisest.core import _pose_scorer, _profiles, _sim, _unit
 
 OUT = ROOT/"results/38_held_gene_sensitivity"
 SOURCE = ROOT/"results/30_vizgen_external_v0.6_fixed"

@@ -20,9 +20,9 @@ def build():
     ys = np.arange(4)
     fig, ax = plt.subplots(3, 2, figsize=(7.1, 7.7))
     for policy, scorer, col, off, label in [
-            ("pooled", "reference", BLUE, -.23, "AlignQC score"),
+            ("pooled", "reference", BLUE, -.23, "PoiseST score"),
             ("pooled", "raw", GRAY, 0, "Raw cosine"),
-            ("symmetry bins", "reference", GREEN, .23, "AlignQC, symmetry bins")]:
+            ("symmetry bins", "reference", GREEN, .23, "PoiseST, symmetry bins")]:
         v = P[P.alpha.eq(.1) & P.policy.eq(policy) & P.scorer.eq(scorer)].set_index("held_out").loc[NAMES]
         ax[0, 0].scatter(v.coverage, ys + off, color=col, s=18, label=label)
         ax[0, 1].scatter(v.mean_size, ys + off, color=col, s=18)
@@ -35,7 +35,7 @@ def build():
     ax[0, 1].set(xlabel="Mean number of candidate poses", xlim=(.8, 4.6))
     title(ax[0, 0], "a", "Entire collection held out; nominal 90%")
     title(ax[0, 1], "b", "Larger sets restore coverage; sparse-bin fallback")
-    for sc, col, label in [("reference", BLUE, "AlignQC"), ("raw", GRAY, "Raw cosine")]:
+    for sc, col, label in [("reference", BLUE, "PoiseST"), ("raw", GRAY, "Raw cosine")]:
         v = S[S.alpha.eq(.1) & S.scorer.eq(sc)]
         ax[1, 0].scatter(v.mean_size, v.coverage, s=4, color=col, alpha=.4)
         ax[1, 0].scatter(v.mean_size.mean(), v.coverage.mean(), s=35, color=col, edgecolor="k",
@@ -50,7 +50,7 @@ def build():
             value = v[metric].mean()
             ax[1, 1].bar(i + offset, value, .32, color=col)
             ax[1, 1].text(i + offset, value + 1, f"{value:.1f}", ha="center", fontsize=7)
-    ax[1, 1].set(xticks=[0, 1], xticklabels=["AlignQC", "Raw cosine"], ylabel="Moves per test half", ylim=(0, 66))
+    ax[1, 1].set(xticks=[0, 1], xticklabels=["PoiseST", "Raw cosine"], ylabel="Moves per test half", ylim=(0, 66))
     ax[1, 1].text(.02, .94, "Green: improved; red: worsened", transform=ax[1, 1].transAxes, fontsize=6)
     title(ax[1, 1], "d", "Row-split risk calibration; nominal 1% per output")
     for sc, col, off in [("reference", BLUE, -.17), ("raw", GRAY, .17)]:
@@ -72,7 +72,7 @@ def build():
     for j, alpha in enumerate([.01, .02, .05]):
         for sc, col, off in [("reference", BLUE, -.17), ("raw", GRAY, .17)]:
             v = R[R.alpha.eq(alpha) & R.scorer.eq(sc)].set_index("held_out").loc[NAMES]
-            ax[0, j].barh(ys + off, 100 * v.harm_rate, .3, color=col, label="AlignQC" if sc == "reference" else "Raw cosine")
+            ax[0, j].barh(ys + off, 100 * v.harm_rate, .3, color=col, label="PoiseST" if sc == "reference" else "Raw cosine")
             ax[1, j].barh(ys + off, 100 * v.harm_among_moves, .3, color=col)
             for y, (_, row) in enumerate(v.iterrows()):
                 ax[1, j].text(100 * row.harm_among_moves + 1, y + off,
@@ -108,7 +108,7 @@ def build():
                               color="white" if not np.isnan(z) and shown[r, c] > .6*vmax else "black")
     title(ax[0, 0], "a", "Calibration rows available in each test bin")
     title(ax[0, 1], "b", "90% set threshold; empty-bin fallback explicit")
-    for sc, col, label in [("reference", BLUE, "AlignQC"), ("raw", GRAY, "Raw cosine")]:
+    for sc, col, label in [("reference", BLUE, "PoiseST"), ("raw", GRAY, "Raw cosine")]:
         v = C[C.scorer.eq(sc)].groupby("alpha").agg(harm=("harm_rate", "mean"),
                                                    conditional=("harm_among_moves", "mean"))
         ax[1, 0].plot(100*v.index, 100*v.harm, "o-", color=col, label=label)

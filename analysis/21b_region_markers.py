@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 DATASET = "AllenMERFISH"
 sys.argv = [sys.argv[0], DATASET]
 import common3d as c3  # noqa: E402
-from alignqc import __version__ as VERSION
+from poisest import __version__ as VERSION
 
 g16 = importlib.import_module("16_pose_graph")
 GRAPH = c3.ROOT / "results" / f"16_graph_{DATASET}_{VERSION}b"

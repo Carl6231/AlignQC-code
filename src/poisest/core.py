@@ -1,4 +1,4 @@
-"""AlignQC - label-free, per-spot evidence for an existing alignment of two ST slices.
+"""PoiseST - label-free, per-spot evidence for an existing alignment of two ST slices.
 
 After alignment every spot of slice B lies on top of some tissue of slice A.
 Three annotation-free signals are computed for every B spot:
@@ -36,7 +36,7 @@ from scipy import sparse
 from scipy.spatial import cKDTree
 from sklearn.decomposition import PCA
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 
 
 def _expression(X):

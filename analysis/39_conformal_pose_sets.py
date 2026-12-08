@@ -34,8 +34,8 @@ LOCAL = Path("D:/lizhenhan/scripts")  # common3d with the project's data paths
 sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(1, str(LOCAL if LOCAL.exists() else HERE))
 import common3d as c3  # noqa: E402
-from alignqc import place_pose, shared_embedding  # noqa: E402
-from alignqc.posesets import conformal_threshold, pose_candidates, risk_controlled_margin  # noqa: E402
+from poisest import place_pose, shared_embedding  # noqa: E402
+from poisest.posesets import conformal_threshold, pose_candidates, risk_controlled_margin  # noqa: E402
 
 ROOT = c3.ROOT
 OUT = ROOT / "results" / "39_conformal"

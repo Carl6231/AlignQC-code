@@ -19,7 +19,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import common3d as c3  # noqa: E402
-from alignqc import __version__ as VERSION, audit, shared_embedding  # noqa: E402
+from poisest import __version__ as VERSION, audit, shared_embedding  # noqa: E402
 from evaluation_io import pair_catalog, read_cache, require_files, settings, write_csv  # noqa: E402
 
 ROOT = c3.ROOT

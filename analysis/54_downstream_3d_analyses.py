@@ -44,7 +44,7 @@ from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "analysis")]
-from alignqc import __version__
+from poisest import __version__
 
 spec = importlib.util.spec_from_file_location("s46", ROOT / "analysis/46_slice_stacks.py")
 s46 = importlib.util.module_from_spec(spec)

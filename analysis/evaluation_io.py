@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from alignqc import __version__
+from poisest import __version__
 
 
 SCHEMA = "v0.6-evaluation-1"

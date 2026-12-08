@@ -16,7 +16,7 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import __version__ as VERSION, pose_audit, shared_embedding  # noqa: E402
+from poisest import __version__ as VERSION, pose_audit, shared_embedding  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / f"09_pose_audit_{VERSION}"

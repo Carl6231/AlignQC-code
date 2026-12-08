@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from alignqc import audit, place_pose, pose_audit, shared_embedding
+from poisest import audit, place_pose, pose_audit, shared_embedding
 
 
 class AuditDecisionTests(unittest.TestCase):

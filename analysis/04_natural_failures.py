@@ -19,7 +19,7 @@ from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import __version__ as VERSION  # noqa: E402
+from poisest import __version__ as VERSION  # noqa: E402
 
 BENCH = ROOT / "results" / f"03_benchmark_{VERSION}"
 OUT = ROOT / "results" / f"04_natural_failures_{VERSION}"

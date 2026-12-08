@@ -25,7 +25,7 @@ from sklearn.metrics import roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"src"))
-from alignqc.posesets import conformal_threshold, risk_controlled_margin
+from poisest.posesets import conformal_threshold, risk_controlled_margin
 
 KEY = ["dataset","aligner","A","B"]
 SCORES = ["alignqc","expr_sim","gene_corr","overlap","outline","consensus"]

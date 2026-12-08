@@ -26,7 +26,7 @@ from scipy.stats import spearmanr
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from alignqc import __version__ as VERSION, pose_audit, shared_embedding, spot_confidence  # noqa: E402
+from poisest import __version__ as VERSION, pose_audit, shared_embedding, spot_confidence  # noqa: E402
 from evaluation_io import pair_catalog, read_cache, require_files, settings, write_csv  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

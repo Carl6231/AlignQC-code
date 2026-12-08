@@ -72,7 +72,7 @@ def check_pair(A, B, xa, xb, native_a=None, native_b=None, spatial_key="spatial"
                 DataFrames with the same genes (then pass native_a / native_b)
     xa, xb      coordinates returned by the aligner for A's and B's spots (same units as each other)
     native_a/b  slide coordinates before alignment (default: .obsm[spatial_key])
-    unit_spacing  nearest-neighbour spot spacing in your units; estimated when None. AlignQC's length
+    unit_spacing  nearest-neighbour spot spacing in your units; estimated when None. PoiseST's length
                 parameters (100 um kernel, 250 um radius, ...) are defined for a spacing of 100 units, so all
                 coordinates are rescaled internally and results are returned in your units.
     mounting_prior  False by default. Set True only when the sections are known to be mounted the same

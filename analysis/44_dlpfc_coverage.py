@@ -21,7 +21,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from alignqc.posesets import conformal_threshold
+from poisest.posesets import conformal_threshold
 
 KEY = ["dataset", "aligner", "A", "B"]
 POLICIES = ("published_cross_domain", "subject_disjoint_pooled",

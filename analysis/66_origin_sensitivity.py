@@ -21,7 +21,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "analysis")]
 import common3d as c3  # noqa: E402
-from alignqc.graph import chain, solve_graph  # noqa: E402
+from poisest.graph import chain, solve_graph  # noqa: E402
 
 POLICIES = (("expression_uniform", "expression"), ("combined_uniform", "combined"))
 

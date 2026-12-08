@@ -6,7 +6,7 @@ import warnings
 
 import numpy as np
 
-from alignqc import check_pair, check_series, place_pose
+from poisest import check_pair, check_series, place_pose
 
 
 class HighLevelDecisionTests(unittest.TestCase):
@@ -156,7 +156,7 @@ class HighLevelDecisionTests(unittest.TestCase):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 if isinstance(node, ast.ImportFrom) and node.module and (
-                        node.module == "alignqc" or node.module.startswith("alignqc.")):
+                        node.module == "poisest" or node.module.startswith("poisest.")):
                     module = importlib.import_module(node.module)
                     for name in node.names:
                         if name.name != "*":

@@ -1,10 +1,11 @@
-"""AlignQC: label-free, aligner-agnostic evidence about multi-slice spatial transcriptomics alignments,
+"""PoiseST (Pose Inspection and Selective Editing for Spatial Transcriptomics):
+label-free, aligner-agnostic evidence about multi-slice spatial transcriptomics alignments,
 with pose-ambiguity detection and conditional correction.
 
 Quick start::
 
-    import alignqc
-    report = alignqc.check_pair(A, B, xa, xb)   # A, B: AnnData; xa, xb: your aligner's coordinates
+    import poisest
+    report = poisest.check_pair(A, B, xa, xb)   # A, B: AnnData; xa, xb: your aligner's coordinates
     print(report)                               # pair score, decision, handedness, suggested change
     if report.automatic_correction:
         xb = report.corrected_xb

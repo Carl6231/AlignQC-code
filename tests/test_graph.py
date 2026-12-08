@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from alignqc.graph import angle, rot, solve_graph
+from poisest.graph import angle, rot, solve_graph
 
 
 def relative(P, i, j):

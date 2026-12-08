@@ -7,7 +7,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import pose_audit, shared_embedding  # noqa: E402
+from poisest import pose_audit, shared_embedding  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 f = ROOT / "data" / "Flysta3D" / "raw" / (sys.argv[1] if len(sys.argv) > 1 else "16.88h_E14-16h_d_new_final_modified.h5ad")

@@ -33,7 +33,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "analysis")]
 import common3d as c3
-from alignqc import __version__, audit, place_pose, shared_embedding
+from poisest import __version__, audit, place_pose, shared_embedding
 
 BRAINS = ("pilot", "D076_1L", "D077_1L", "D077_2L", "D078_1L", "D078_2L", "D079_3L", "D079_4L")
 FITS, MIN_BINS, FINE_THRESHOLD, MARGIN = ("fgw_correct", "fgw_o2"), 1400, 0.069, 50.

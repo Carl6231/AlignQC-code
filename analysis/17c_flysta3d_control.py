@@ -17,7 +17,7 @@ from scipy.spatial import cKDTree
 from scipy.stats import wilcoxon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from alignqc import __version__ as VERSION, place_pose  # noqa: E402
+from poisest import __version__ as VERSION, place_pose  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "Flysta3D" / "raw"

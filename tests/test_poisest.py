@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-import alignqc
-from alignqc.synthetic import make_pair, rigid
+import poisest
+from poisest.synthetic import make_pair, rigid
 
 
 @pytest.fixture(scope="module")
@@ -11,7 +11,7 @@ def pair():
 
 
 def run(p, xb):
-    return alignqc.check_pair(p["counts_a"], p["counts_b"], p["native_a"], xb,
+    return poisest.check_pair(p["counts_a"], p["counts_b"], p["native_a"], xb,
                               native_a=p["native_a"], native_b=p["native_b"])
 
 
@@ -47,7 +47,7 @@ def test_units_are_handled(pair):
     """Same answer when all coordinates are given in other units (pixels at 0.5 um / px)."""
     k = 2.0
     bad = rigid(pair["truth_b"], 180, (0, 0))
-    r = alignqc.check_pair(pair["counts_a"], pair["counts_b"], pair["native_a"] * k, bad * k,
+    r = poisest.check_pair(pair["counts_a"], pair["counts_b"], pair["native_a"] * k, bad * k,
                            native_a=pair["native_a"] * k, native_b=pair["native_b"] * k)
     assert r.apply_correction
     assert err(r.corrected_xb / k, pair) < 100
@@ -62,9 +62,9 @@ def test_spot_table(pair):
 
 def test_series(pair):
     pytest.importorskip("anndata")
-    from alignqc.synthetic import as_anndata
+    from poisest.synthetic import as_anndata
     A, B = as_anndata(pair)
-    tab, reps = alignqc.check_series([A, B], [pair["native_a"], pair["truth_b"]])
+    tab, reps = poisest.check_series([A, B], [pair["native_a"], pair["truth_b"]])
     assert len(tab) == 1 and tab.pair_score[0] > 0.85
 
 
@@ -73,8 +73,8 @@ def test_embedding_matches_scanpy(pair):
     sc = pytest.importorskip("scanpy")
     ad = pytest.importorskip("anndata")
     from sklearn.decomposition import PCA
-    from alignqc.core import _smooth
-    from alignqc.synthetic import as_anndata
+    from poisest.core import _smooth
+    from poisest.synthetic import as_anndata
     A, B = as_anndata(pair)
     X = ad.concat([A, B], join="inner")
     sc.pp.normalize_total(X, target_sum=1e4)
@@ -83,13 +83,13 @@ def test_embedding_matches_scanpy(pair):
     M = (M - M.mean(0)) / (M.std(0) + 1e-8)
     Z = PCA(n_components=30, svd_solver="full", random_state=0).fit_transform(np.clip(M, -10, 10))
     za0 = _smooth(Z[: A.n_obs], pair["native_a"], 150.0)
-    za, _ = alignqc.shared_embedding(A, B, pair["native_a"], pair["native_b"])
+    za, _ = poisest.shared_embedding(A, B, pair["native_a"], pair["native_b"])
     assert np.allclose(np.abs(za), np.abs(za0), atol=1e-3)
 
 
 def test_pose_set_finds_and_calibrates(pair):
-    from alignqc.posesets import conformal_threshold, pose_candidates, pose_set
-    za, zb = alignqc.shared_embedding(pair["counts_a"], pair["counts_b"], pair["native_a"], pair["native_b"])
+    from poisest.posesets import conformal_threshold, pose_candidates, pose_set
+    za, zb = poisest.shared_embedding(pair["counts_a"], pair["counts_b"], pair["native_a"], pair["native_b"])
     bad = rigid(pair["truth_b"], 180, (0, 0))
     cands = pose_candidates(za, zb, pair["native_a"], bad)
     assert any(c["is_current"] for c in cands)
@@ -103,11 +103,11 @@ def test_pose_set_finds_and_calibrates(pair):
 
 
 def place_pose_(x, pose):
-    return alignqc.place_pose(x, pose)
+    return poisest.place_pose(x, pose)
 
 
 def test_check_pair_pose_sets(pair):
-    r = alignqc.check_pair(pair["counts_a"], pair["counts_b"], pair["native_a"], rigid(pair["truth_b"], 180, (0, 0)),
+    r = poisest.check_pair(pair["counts_a"], pair["counts_b"], pair["native_a"], rigid(pair["truth_b"], 180, (0, 0)),
                            native_a=pair["native_a"], native_b=pair["native_b"], pose_sets=True)
     assert r.pose_set_decision == "correct" and len(r.pose_set) == 1
     assert "pose set" in r.summary()
